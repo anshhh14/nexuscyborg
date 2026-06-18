@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS // Cyborg Intelligence Initiative</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --void: #030508;
+      --deep: #070d14;
+      --plate: #0d1821;
+      --steel: #162130;
+      --cyan: #00e5ff;
+      --cyan-dim: #00b4cc;
+      --amber: #ff6b00;
+      --bone: #c8d8e8;
+      --mist: #6a8aaa;
+      --white: #eaf4ff;
+      --font-display: 'Orbitron', sans-serif;
+      --font-body: 'Space Grotesk', sans-serif;
+      --font-mono: 'Share Tech Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--void);
+      color: var(--bone);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── Custom Cursor ── */
+    .cursor {
+      width: 12px; height: 12px;
+      border: 2px solid var(--cyan);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease, background 0.2s;
+      mix-blend-mode: screen;
+    }
+    .cursor-trail {
+      width: 36px; height: 36px;
+      border: 1px solid rgba(0,229,255,0.3);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.35s ease;
+    }
+
+    /* ── Grid overlay ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,229,255,0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,0.022) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      padding: 20px 48px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: linear-gradient(to bottom, rgba(3,5,8,0.95), transparent);
+      backdrop-filter: blur(2px);
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 18px; font-weight: 900;
+      color: var(--cyan);
+      letter-spacing: 4px;
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--amber); }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a {
+      font-family: var(--font-mono);
+      font-size: 11px; letter-spacing: 2px;
+      color: var(--mist); text-decoration: none;
+      text-transform: uppercase;
+      transition: color 0.2s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0;
+      width: 0; height: 1px; background: var(--cyan);
+      transition: width 0.3s;
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-cta {
+      font-family: var(--font-mono);
+      font-size: 11px; letter-spacing: 2px;
+      padding: 10px 24px;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      background: transparent;
+      cursor: none;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: background 0.2s, color 0.2s;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    }
+    .nav-cta:hover { background: var(--cyan); color: var(--void); }
+
+    /* ── HERO ── */
+    #hero {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 120px 24px 80px;
+      overflow: hidden;
+    }
+    .hero-scan {
+      position: absolute; top: 0; left: 0; width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      animation: scan 4s linear infinite;
+      opacity: 0.6;
+    }
+    @keyframes scan {
+      0% { top: 0; } 100% { top: 100%; }
+    }
+
+    /* Central orb / eye */
+    .hero-orb {
+      position: relative;
+      width: 320px; height: 320px;
+      margin: 0 auto 48px;
+    }
+    .orb-ring {
+      position: absolute; inset: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(0,229,255,0.15);
+      animation: orbit 12s linear infinite;
+    }
+    .orb-ring:nth-child(1) { animation-duration: 8s; }
+    .orb-ring:nth-child(2) { inset: 20px; animation-duration: 12s; animation-direction: reverse; border-color: rgba(255,107,0,0.2); }
+    .orb-ring:nth-child(3) { inset: 40px; animation-duration: 18s; }
+    @keyframes orbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .orb-ring::before {
+      content: '';
+      position: absolute; top: -3px; left: 50%;
+      width: 6px; height: 6px;
+      background: var(--cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 12px var(--cyan);
+      transform: translateX(-50%);
+    }
+    .orb-ring:nth-child(2)::before { background: var(--amber); box-shadow: 0 0 12px var(--amber); }
+    .orb-core {
+      position: absolute; inset: 60px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, #1a3a5c, #050c14 60%);
+      border: 1px solid rgba(0,229,255,0.3);
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    /* Eye pupil */
+    .eye-pupil {
+      width: 60px; height: 60px;
+      background: radial-gradient(circle at 38% 35%, #00e5ff, #003344 60%);
+      border-radius: 50%;
+      box-shadow: 0 0 30px rgba(0,229,255,0.8), 0 0 60px rgba(0,229,255,0.3);
+      animation: blink 6s ease-in-out infinite;
+    }
+    @keyframes blink {
+      0%, 95%, 100% { transform: scaleY(1); }
+      97% { transform: scaleY(0.05); }
+    }
+    .orb-core::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(0,229,255,0.08) 0%, transparent 60%);
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px; letter-spacing: 6px;
+      color: var(--cyan); text-transform: uppercase;
+      margin-bottom: 20px;
+      opacity: 0; animation: fadeUp 0.8s 0.3s forwards;
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(48px, 8vw, 96px);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -1px;
+      color: var(--white);
+      margin-bottom: 8px;
+      opacity: 0; animation: fadeUp 0.8s 0.5s forwards;
+    }
+    .hero-title .accent { color: var(--cyan); }
+    .hero-title .sub { color: var(--amber); display: block; font-size: 0.55em; letter-spacing: 8px; font-weight: 400; margin-top: 8px; }
+    .hero-desc {
+      max-width: 560px; margin: 28px auto;
+      font-size: 16px; line-height: 1.7;
+      color: var(--mist);
+      opacity: 0; animation: fadeUp 0.8s 0.7s forwards;
+    }
+    .hero-actions {
+      display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+      opacity: 0; animation: fadeUp 0.8s 0.9s forwards;
+    }
+    .btn-primary {
+      font-family: var(--font-mono);
+      font-size: 12px; letter-spacing: 3px;
+      padding: 16px 40px;
+      background: var(--cyan);
+      color: var(--void);
+      border: none; cursor: none;
+      text-transform: uppercase;
+      text-decoration: none;
+      font-weight: 700;
+      clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .btn-primary:hover {
+      box-shadow: 0 0 40px rgba(0,229,255,0.5);
+      transform: translateY(-2px);
+    }
+    .btn-ghost {
+      font-family: var(--font-mono);
+      font-size: 12px; letter-spacing: 3px;
+      padding: 16px 40px;
+      background: transparent;
+      color: var(--bone);
+      border: 1px solid rgba(200,216,232,0.3);
+      cursor: none;
+      text-transform: uppercase;
+      text-decoration: none;
+      clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-ghost:hover { border-color: var(--bone); color: var(--white); }
+
+    /* Status bar */
+    .hero-status {
+      position: absolute; bottom: 40px; left: 0; right: 0;
+      display: flex; justify-content: center; gap: 48px;
+      font-family: var(--font-mono); font-size: 10px;
+      letter-spacing: 2px; color: var(--mist);
+      text-transform: uppercase;
+    }
+    .status-item { display: flex; align-items: center; gap: 8px; }
+    .status-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    .status-dot.amber { background: var(--amber); box-shadow: 0 0 8px var(--amber); animation-delay: 0.7s; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; } 50% { opacity: 0.3; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── SECTION SHARED ── */
+    section { position: relative; z-index: 1; }
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 10px; letter-spacing: 4px;
+      color: var(--cyan); text-transform: uppercase;
+      margin-bottom: 16px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .section-label::before {
+      content: '//'; color: var(--amber);
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 4vw, 48px);
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.1;
+      letter-spacing: -0.5px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 48px; }
+
+    /* ── ABOUT / WHAT IS NEXUS ── */
+    #about {
+      padding: 120px 0;
+      border-top: 1px solid rgba(0,229,255,0.08);
+    }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+      margin-top: 60px;
+    }
+    .about-text p {
+      font-size: 16px; line-height: 1.8;
+      color: var(--mist); margin-bottom: 20px;
+    }
+    .about-text p strong { color: var(--bone); font-weight: 500; }
+    .about-stat-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 2px;
+    }
+    .stat-cell {
+      background: var(--plate);
+      padding: 32px 28px;
+      border: 1px solid rgba(0,229,255,0.06);
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+    .stat-cell:hover { border-color: rgba(0,229,255,0.25); }
+    .stat-cell::before {
+      content: '';
+      position: absolute; top: 0; left: 0;
+      width: 3px; height: 0;
+      background: var(--cyan);
+      transition: height 0.4s;
+    }
+    .stat-cell:hover::before { height: 100%; }
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 40px; font-weight: 900;
+      color: var(--cyan); line-height: 1;
+      margin-bottom: 8px;
+    }
+    .stat-num.amber { color: var(--amber); }
+    .stat-lbl { font-family: var(--font-mono); font-size: 11px; letter-spacing: 2px; color: var(--mist); text-transform: uppercase; }
+
+    /* ── FEATURES ── */
+    #features {
+      padding: 120px 0;
+      background: linear-gradient(180deg, transparent, rgba(13,24,33,0.6) 50%, transparent);
+    }
+    .features-header { max-width: 600px; margin-bottom: 64px; }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+    .feature-card {
+      background: var(--plate);
+      padding: 40px 32px;
+      border: 1px solid rgba(0,229,255,0.06);
+      position: relative; overflow: hidden;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0,229,255,0.2);
+    }
+    .feature-card::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(0,229,255,0.04) 0%, transparent 60%);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .feature-card:hover::after { opacity: 1; }
+    .feature-num {
+      font-family: var(--font-mono);
+      font-size: 10px; letter-spacing: 3px;
+      color: var(--amber); margin-bottom: 24px;
+      display: block;
+    }
+    .feature-icon {
+      width: 48px; height: 48px;
+      margin-bottom: 20px;
+      color: var(--cyan);
+    }
+    .feature-icon svg { width: 100%; height: 100%; }
+    .feature-title {
+      font-family: var(--font-display);
+      font-size: 16px; font-weight: 700;
+      color: var(--white);
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+    .feature-desc {
+      font-size: 14px; line-height: 1.7;
+      color: var(--mist);
+    }
+
+    /* ── TIMELINE ── */
+    #timeline {
+      padding: 120px 0;
+      border-top: 1px solid rgba(0,229,255,0.08);
+    }
+    .timeline-track {
+      position: relative;
+      margin-top: 64px;
+      padding-left: 40px;
+    }
+    .timeline-track::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--cyan), var(--amber), transparent);
+    }
+    .timeline-item {
+      position: relative;
+      padding: 0 0 56px 48px;
+      opacity: 0.5;
+      transition: opacity 0.3s;
+    }
+    .timeline-item:hover { opacity: 1; }
+    .timeline-item::before {
+      content: '';
+      position: absolute; left: -5px; top: 6px;
+      width: 11px; height: 11px;
+      border: 2px solid var(--cyan);
+      background: var(--void);
+      border-radius: 50%;
+      box-shadow: 0 0 12px rgba(0,229,255,0.4);
+    }
+    .timeline-date {
+      font-family: var(--font-mono);
+      font-size: 10px; letter-spacing: 3px;
+      color: var(--amber); text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .timeline-event {
+      font-family: var(--font-display);
+      font-size: 18px; font-weight: 700;
+      color: var(--white); margin-bottom: 10px;
+      text-transform: uppercase; letter-spacing: 1px;
+    }
+    .timeline-body { font-size: 14px; line-height: 1.7; color: var(--mist); max-width: 480px; }
+
+    /* ── CTA ── */
+    #cta {
+      padding: 140px 0;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    #cta::before {
+      content: '';
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(0,229,255,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .cta-title {
+      font-family: var(--font-display);
+      font-size: clamp(36px, 6vw, 72px);
+      font-weight: 900;
+      color: var(--white);
+      line-height: 1;
+      margin: 16px 0 32px;
+    }
+    .cta-title span { color: var(--cyan); }
+    .cta-sub { font-size: 16px; color: var(--mist); max-width: 480px; margin: 0 auto 48px; line-height: 1.7; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid rgba(0,229,255,0.08);
+      padding: 40px 48px;
+      display: flex; align-items: center; justify-content: space-between;
+      z-index: 1; position: relative;
+    }
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 14px; font-weight: 900;
+      color: var(--mist); letter-spacing: 4px;
+    }
+    .footer-logo span { color: var(--cyan); }
+    .footer-copy { font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px; color: var(--mist); }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { font-family: var(--font-mono); font-size: 10px; color: var(--mist); text-decoration: none; letter-spacing: 2px; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--cyan); }
+
+    /* ── GLITCH effect on logo hover ── */
+    .nav-logo:hover { animation: glitch 0.3s steps(2) forwards; }
+    @keyframes glitch {
+      0%   { text-shadow: 2px 0 var(--amber), -2px 0 var(--cyan); }
+      25%  { text-shadow: -2px 0 var(--amber), 2px 0 var(--cyan); }
+      50%  { text-shadow: 4px 0 var(--amber), -4px 0 var(--cyan); clip-path: inset(20% 0 60% 0); }
+      75%  { text-shadow: -4px 0 var(--amber), 4px 0 var(--cyan); clip-path: inset(60% 0 10% 0); }
+      100% { text-shadow: none; clip-path: none; }
+    }
+
+    /* ── Scanline overlay ── */
+    .scanlines {
+      position: fixed; inset: 0; z-index: 999;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent, transparent 2px,
+        rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px
+      );
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+      .container { padding: 0 24px; }
+      .about-grid { grid-template-columns: 1fr; gap: 48px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .hero-orb { width: 240px; height: 240px; }
+      footer { flex-direction: column; gap: 20px; text-align: center; }
+      .footer-links { flex-wrap: wrap; justify-content: center; }
+    }
+    @media (max-width: 600px) {
+      .about-stat-grid { grid-template-columns: 1fr; }
+      .hero-status { gap: 24px; flex-wrap: wrap; padding: 0 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-trail" id="cursorTrail"></div>
+<div class="scanlines"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">NEX<span>US</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">Protocol</a></li>
+    <li><a href="#features">Systems</a></li>
+    <li><a href="#timeline">Timeline</a></li>
+    <li><a href="#cta">Interface</a></li>
+  </ul>
+  <a href="#cta" class="nav-cta">Initialize</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-scan"></div>
+
+  <div class="hero-orb" aria-hidden="true">
+    <div class="orb-ring"></div>
+    <div class="orb-ring"></div>
+    <div class="orb-ring"></div>
+    <div class="orb-core">
+      <div class="eye-pupil"></div>
+    </div>
+  </div>
+
+  <p class="hero-eyebrow">IIT Bombay Techfest // Campus Ambassador Initiative</p>
+  <h1 class="hero-title">
+    <span class="accent">NEXUS</span>
+    <span class="sub">Cyborg Intelligence Initiative</span>
+  </h1>
+  <p class="hero-desc">
+    Where human cognition merges with machine precision. A frontier initiative bridging wetware and silicon — redefining what it means to think, build, and evolve.
+  </p>
+  <div class="hero-actions">
+    <a href="#features" class="btn-primary">Access Systems</a>
+    <a href="#about" class="btn-ghost">Read Protocol</a>
+  </div>
+
+  <div class="hero-status" aria-hidden="true">
+    <div class="status-item"><span class="status-dot"></span>Neural link active</div>
+    <div class="status-item"><span class="status-dot amber"></span>Bio-sync 98.4%</div>
+    <div class="status-item"><span class="status-dot"></span>Cognition enhanced</div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <p class="section-label reveal">Protocol 0x01</p>
+    <h2 class="section-title reveal">What is <span style="color:var(--cyan)">NEXUS?</span></h2>
+
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p>NEXUS is a frontier program designed for individuals who refuse the boundary between <strong>human potential</strong> and <strong>technological capability</strong>. We are not augmenting humans — we are redefining humanity itself.</p>
+        <p>Our research sits at the intersection of neurotechnology, adaptive AI, and biomechanical engineering. Every system we design learns from its operator. Every interface evolves with its user. The cyborg is not a metaphor — it is the next evolutionary step.</p>
+        <p>Techfest's NEXUS initiative brings together the most forward-thinking minds to collaborate on problems that don't have solutions yet, because those solutions will require a kind of thinking that has never existed before.</p>
+      </div>
+      <div class="about-stat-grid reveal">
+        <div class="stat-cell">
+          <div class="stat-num">127</div>
+          <div class="stat-lbl">Research nodes</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-num amber">0.4ms</div>
+          <div class="stat-lbl">Neural latency</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-num">40K+</div>
+          <div class="stat-lbl">Participants</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-num amber">∞</div>
+          <div class="stat-lbl">Possibility space</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="container">
+    <div class="features-header">
+      <p class="section-label reveal">System Manifest</p>
+      <h2 class="section-title reveal">Core <span style="color:var(--cyan)">Modules</span></h2>
+    </div>
+
+    <div class="features-grid">
+      <!-- Card 1 -->
+      <div class="feature-card reveal">
+        <span class="feature-num">MOD-001</span>
+        <div class="feature-icon">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="24" cy="24" r="10"/>
+            <circle cx="24" cy="24" r="18" stroke-dasharray="4 4"/>
+            <line x1="24" y1="6" x2="24" y2="14"/>
+            <line x1="24" y1="34" x2="24" y2="42"/>
+            <line x1="6" y1="24" x2="14" y2="24"/>
+            <line x1="34" y1="24" x2="42" y2="24"/>
+          </svg>
+        </div>
+        <div class="feature-title">Neural Interface</div>
+        <p class="feature-desc">Direct cognitive bridging protocols that allow seamless data exchange between biological neural networks and silicon substrates. Thought becomes command.</p>
+      </div>
+      <!-- Card 2 -->
+      <div class="feature-card reveal">
+        <span class="feature-num">MOD-002</span>
+        <div class="feature-icon">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M8 16 L24 8 L40 16 L40 32 L24 40 L8 32 Z"/>
+            <path d="M8 16 L24 24 L40 16"/>
+            <line x1="24" y1="24" x2="24" y2="40"/>
+          </svg>
+        </div>
+        <div class="feature-title">Adaptive Chassis</div>
+        <p class="feature-desc">Self-modifying exoskeletal systems that learn your movement patterns, anticipate your physical needs, and reinforce structural integrity in real time.</p>
+      </div>
+      <!-- Card 3 -->
+      <div class="feature-card reveal">
+        <span class="feature-num">MOD-003</span>
+        <div class="feature-icon">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="10" y="10" width="12" height="12" rx="1"/>
+            <rect x="26" y="10" width="12" height="12" rx="1"/>
+            <rect x="10" y="26" width="12" height="12" rx="1"/>
+            <rect x="26" y="26" width="12" height="12" rx="1"/>
+            <line x1="22" y1="16" x2="26" y2="16"/>
+            <line x1="22" y1="32" x2="26" y2="32"/>
+            <line x1="16" y1="22" x2="16" y2="26"/>
+            <line x1="32" y1="22" x2="32" y2="26"/>
+          </svg>
+        </div>
+        <div class="feature-title">Hive Cognition</div>
+        <p class="feature-desc">Distributed thinking architecture enabling multiple cyborg units to share processing load, intuition, and tactical awareness across a synchronized mesh network.</p>
+      </div>
+      <!-- Card 4 -->
+      <div class="feature-card reveal">
+        <span class="feature-num">MOD-004</span>
+        <div class="feature-icon" style="color: var(--amber)">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+            <polyline points="6,36 18,20 28,28 40,10"/>
+            <circle cx="6" cy="36" r="2" fill="currentColor"/>
+            <circle cx="40" cy="10" r="2" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="feature-title">Predictive Analytics</div>
+        <p class="feature-desc">Onboard precognitive modeling systems that analyze environmental data 400ms ahead of real-time, allowing operators to react before events occur.</p>
+      </div>
+      <!-- Card 5 -->
+      <div class="feature-card reveal">
+        <span class="feature-num">MOD-005</span>
+        <div class="feature-icon" style="color: var(--amber)">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M24 4 L44 14 L44 34 L24 44 L4 34 L4 14 Z"/>
+            <path d="M24 14 L34 19 L34 29 L24 34 L14 29 L14 19 Z"/>
+            <circle cx="24" cy="24" r="3" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="feature-title">Threat Shielding</div>
+        <p class="feature-desc">Electromagnetic hardening and biological rejection countermeasures. Your body becomes an impenetrable perimeter — immune to physical and digital intrusion.</p>
+      </div>
+      <!-- Card 6 -->
+      <div class="feature-card reveal">
+        <span class="feature-num">MOD-006</span>
+        <div class="feature-icon">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="24" cy="24" r="16"/>
+            <path d="M16 24 Q20 16 24 24 Q28 32 32 24"/>
+            <line x1="8" y1="24" x2="40" y2="24" stroke-dasharray="2 4"/>
+          </svg>
+        </div>
+        <div class="feature-title">Bio Regeneration</div>
+        <p class="feature-desc">Nanoscale repair agents circulate continuously, sealing tissue damage, fortifying bone density, and accelerating cognitive recovery post-overload.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section id="timeline">
+  <div class="container">
+    <p class="section-label reveal">Operational Phases</p>
+    <h2 class="section-title reveal">Program <span style="color:var(--cyan)">Timeline</span></h2>
+
+    <div class="timeline-track">
+      <div class="timeline-item reveal">
+        <div class="timeline-date">Phase I // Q1 2025</div>
+        <div class="timeline-event">Neural Baseline Calibration</div>
+        <p class="timeline-body">Establishing individual cognitive signatures across 40,000+ participants. Every mind mapped, every potential profiled for optimal augmentation pathways.</p>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-date">Phase II // Q2 2025</div>
+        <div class="timeline-event">Interface Deployment</div>
+        <p class="timeline-body">First-generation NEXUS modules go live across campus nodes. Participants begin real-time integration trials under controlled experimental conditions.</p>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-date">Phase III // Q3–Q4 2025</div>
+        <div class="timeline-event">Mesh Network Activation</div>
+        <p class="timeline-body">Hive Cognition protocols synchronize across all active units. The collective becomes measurably more capable than the sum of its individual operators.</p>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-date">Phase IV // 2026</div>
+        <div class="timeline-event">Full Evolutionary Integration</div>
+        <p class="timeline-body">NEXUS graduates emerge as the first fully documented cyborg cohort in academic history — ready to reshape how the world thinks, builds, and solves.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="container">
+    <p class="section-label reveal" style="justify-content:center">Initiate sequence</p>
+    <h2 class="cta-title reveal">Ready to<br><span>Evolve?</span></h2>
+    <p class="cta-sub reveal">Join the NEXUS initiative at IIT Bombay Techfest. Your biology is just the starting point.</p>
+    <div class="hero-actions reveal">
+      <a href="#" class="btn-primary">Begin Integration</a>
+      <a href="#about" class="btn-ghost">Read More</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">NEX<span>US</span></div>
+  <div class="footer-copy">© 2025 Techfest IIT Bombay // NEXUS Initiative</div>
+  <div class="footer-links">
+    <a href="#">Privacy</a>
+    <a href="#">Protocol</a>
+    <a href="#">Contact</a>
+  </div>
+</footer>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const trail = document.getElementById('cursorTrail');
+  let mx = 0, my = 0, tx = 0, ty = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.transform = `translate(${mx}px, ${my}px) translate(-50%, -50%)`; });
+  function animTrail() { tx += (mx - tx) * 0.12; ty += (my - ty) * 0.12; trail.style.transform = `translate(${tx}px, ${ty}px) translate(-50%, -50%)`; requestAnimationFrame(animTrail); }
+  animTrail();
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => { cursor.style.transform += ' scale(2)'; cursor.style.background = 'rgba(0,229,255,0.3)'; });
+    el.addEventListener('mouseleave', () => { cursor.style.background = ''; });
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  reveals.forEach(r => obs.observe(r));
+
+  // Typing effect for hero eyebrow
+  const eyebrow = document.querySelector('.hero-eyebrow');
+  if (eyebrow) {
+    const txt = eyebrow.textContent;
+    eyebrow.textContent = '';
+    let i = 0;
+    setTimeout(() => {
+      const t = setInterval(() => { eyebrow.textContent += txt[i]; i++; if (i >= txt.length) clearInterval(t); }, 40);
+    }, 400);
+  }
+
+  // Eye tracking on orb
+  const orb = document.querySelector('.orb-core');
+  const pupil = document.querySelector('.eye-pupil');
+  if (orb && pupil) {
+    document.addEventListener('mousemove', e => {
+      const rect = orb.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = (e.clientX - cx) / window.innerWidth;
+      const dy = (e.clientY - cy) / window.innerHeight;
+      pupil.style.transform = `translate(${dx * 12}px, ${dy * 12}px)`;
+    });
+  }
+</script>
+</body>
+</html>
